@@ -21,26 +21,35 @@ function storage() {
     requestChecksumCalculation: "WHEN_REQUIRED", responseChecksumValidation: "WHEN_REQUIRED", maxAttempts: 2,
   }) };
 }
+function physicalAudioKey(key: string) {
+  const prefix = process.env.DO_SPACES_VOICE_PREFIX;
+  if (!prefix) return key;
+  if (!/^[a-z0-9-]+(?:\/[a-z0-9-]+)*$/.test(prefix) || !key.startsWith(`${AUDIO_PREFIX}/`)) {
+    throw new Error("Invalid voice storage namespace");
+  }
+  return prefix + key.slice(AUDIO_PREFIX.length);
+}
+
 export async function putPrivateAudio(key: string, bytes: Buffer, type: string) {
   const { client, bucket } = storage();
-  try { await client.send(new PutObjectCommand({ Bucket: bucket, Key: key, Body: bytes, ContentType: type, ACL: "private", CacheControl: "private, no-store" }), { abortSignal: AbortSignal.timeout(12000) }); }
+  try { await client.send(new PutObjectCommand({ Bucket: bucket, Key: physicalAudioKey(key), Body: bytes, ContentType: type, ACL: "private", CacheControl: "private, no-store" }), { abortSignal: AbortSignal.timeout(12000) }); }
   finally { client.destroy(); }
 }
 export async function readAudioPart(key: string) {
   const { client, bucket } = storage();
   try {
-    const result = await client.send(new GetObjectCommand({ Bucket: bucket, Key: key }), { abortSignal: AbortSignal.timeout(12000) });
+    const result = await client.send(new GetObjectCommand({ Bucket: bucket, Key: physicalAudioKey(key) }), { abortSignal: AbortSignal.timeout(12000) });
     if (!result.Body || (result.ContentLength ?? MAX_PART_BYTES + 1) > MAX_PART_BYTES) throw new Error("Invalid audio part");
     return Buffer.from(await result.Body.transformToByteArray());
   } finally { client.destroy(); }
 }
 export async function privatePlaybackUrl(key: string) {
   const { client, bucket } = storage();
-  try { return await getSignedUrl(client, new GetObjectCommand({ Bucket: bucket, Key: key, ResponseContentDisposition: "inline", ResponseCacheControl: "private, no-store" }), { expiresIn: 60 }); }
+  try { return await getSignedUrl(client, new GetObjectCommand({ Bucket: bucket, Key: physicalAudioKey(key), ResponseContentDisposition: "inline", ResponseCacheControl: "private, no-store" }), { expiresIn: 60 }); }
   finally { client.destroy(); }
 }
 export async function deleteConversationAudio(id: string) {
-  const prefix = conversationPrefix(id);
+  const prefix = physicalAudioKey(conversationPrefix(id));
   const { client, bucket } = storage();
   try {
     let token: string | undefined;
@@ -60,7 +69,7 @@ export async function deleteAudioParts(id: string, keys: string[]) {
   if (keys.some(key => !key.startsWith(`${conversationPrefix(id)}parts/`))) throw new Error("Invalid part identity");
   const { client, bucket } = storage();
   try {
-    const result = await client.send(new DeleteObjectsCommand({ Bucket: bucket, Delete: { Objects: keys.map(Key => ({ Key })), Quiet: true } }), { abortSignal: AbortSignal.timeout(12000) });
+    const result = await client.send(new DeleteObjectsCommand({ Bucket: bucket, Delete: { Objects: keys.map(key => ({ Key: physicalAudioKey(key) })), Quiet: true } }), { abortSignal: AbortSignal.timeout(12000) });
     if (result.Errors?.length) throw new Error("Part deletion failed");
   } finally { client.destroy(); }
 }
