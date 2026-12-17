@@ -14,7 +14,8 @@
 .voice-switch { max-width:min(100%,20rem); font-size:.9rem; color:var(--muted) }
 .voice-switch summary { cursor:pointer; padding:.8rem 0; color:var(--ink) }
 .voice-switch svg { display:inline; vertical-align:text-bottom; margin:0 .3rem }
-.voice-switch form { line-height:1.5 }
+.voice-switch form { display:grid; justify-items:start; gap:.35rem; line-height:1.5 }
+.voice-switch label { display:flex; align-items:baseline; cursor:pointer }
 .voice-switch input { margin-right:.45rem }
 .voice-switch button { min-height:44px; text-decoration:underline; text-underline-offset:.25rem }
 .career-app .inbox-filters { gap:clamp(.9rem,3vw,2rem); flex-wrap:wrap; border-bottom:1px solid var(--line) }
