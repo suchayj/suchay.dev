@@ -3,3 +3,14 @@
 @media(max-width:900px){.resume-route-intro{align-items:start;flex-direction:column}.resume-document{width:100%;padding:1rem}.resume-sheet{width:100%;min-height:auto;padding:clamp(1.25rem,5vw,3rem)}.resume-identity{grid-template-columns:1fr}.resume-identity address{align-items:flex-start}.resume-summary{grid-template-columns:1fr}.resume-summary>h2{grid-row:auto}.resume-project-grid{grid-template-columns:1fr}.resume-print-toolbar{position:relative;align-items:stretch;flex-direction:column}.resume-print-button{width:100%}}
 @media(max-width:520px){.resume-route-intro{padding-top:5.5rem}.resume-route-intro h2{font-size:3.15rem}.resume-document{padding:.65rem}.resume-sheet{padding:1.15rem}.resume-identity h1{font-size:23pt}.resume-positioning{font-size:7.8pt}.resume-role-header{flex-direction:column;gap:0}.resume-role-header time{text-align:left}.resume-skills dl{grid-template-columns:1fr}}
 @media print{@page{size:A4;margin:0}html,body{margin:0!important;padding:0!important;background:#fff!important;color:#171816!important;print-color-adjust:exact;-webkit-print-color-adjust:exact}.resume-print-toolbar,.resume-route-intro,.site-header{display:none!important}.resume-print-route,.resume-route{background:#fff!important}.resume-document{width:210mm;margin:0;padding:0;display:block}.resume-sheet{width:210mm;height:297mm;min-height:297mm;margin:0;padding:13mm 14mm 12mm;box-shadow:none;overflow:hidden;break-after:page;page-break-after:always}.resume-sheet:last-child{break-after:auto;page-break-after:auto}.resume-role,.resume-project,.resume-skills dl>div,.resume-education{break-inside:avoid;page-break-inside:avoid}.resume-footer{display:flex!important}}
+
+@media screen {
+  .resume-route .site-header { color:var(--ink); background:var(--paper) }
+  .resume-route .resume-route-intro {
+    padding:clamp(2.5rem,4vw,4rem) max(1.25rem,calc((100% - 1080px)/2));
+    gap:1.5rem;
+  }
+  .resume-route-intro .eyebrow { margin-bottom:1rem }
+  .resume-route-intro h2 { font-size:clamp(2.25rem,4vw,3.75rem); line-height:1.04; letter-spacing:-.045em }
+  .resume-route-intro>div>p:last-child { margin-top:.7rem }
+}

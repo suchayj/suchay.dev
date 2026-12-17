@@ -21,9 +21,7 @@ export function PhotoFrame({ src, alt, label, sizes, priority = false, objectPos
       <div className="photo-placeholder" aria-hidden={!missing}>
         <span>Original photograph</span>
         <strong>{label}</strong>
-        <small>Place image in public/images/about</small>
       </div>
-      <figcaption><span>{label}</span><i>Authentic image · no generative edits</i></figcaption>
     </figure>
   );
 }

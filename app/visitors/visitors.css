@@ -1,0 +1,46 @@
+.visitor-section:has(.visitor-heading) { margin-top:0 }
+.visitor-heading .eyebrow { margin-bottom:.65rem }
+.visitor-heading h1 { font-size:clamp(2rem,4vw,3rem); font-weight:600; letter-spacing:-.05em; line-height:1.12 }
+.visitor-export p:empty { display:none }
+.visitor-owner { border-top:1px solid var(--line); margin-top:2rem }
+.visitor-owner>summary,.visitor-advanced>summary { cursor:pointer; font-size:.85rem; font-weight:550; padding:.85rem 0 }
+.visitor-advanced>summary { color:var(--violet) }
+.visitor-section .visitor-filter-bar { padding:0 0 1rem; border-inline:none; border-bottom:0 }
+.visitor-section .visitor-filter-summary { margin-top:.2rem; font-size:.8rem; gap:.5rem }
+.visitor-section .visitor-select-filters { margin-bottom:1rem }
+.visitor-section .visitor-date-range { padding-inline:0 }
+.visitor-section .visitor-date-range button:hover { color:var(--paper) }
+.visitor-section .intelligence-metrics { border-inline:0; padding-block:.6rem; gap:.25rem 1rem }
+.visitor-section .intelligence-metrics div { padding:.55rem .8rem; align-items:center; gap:.35rem; border:0 }
+.visitor-section .intelligence-metrics dd { font-size:1.25rem }
+.visitor-section .visitor-definition { margin:1rem 0; font-size:.78rem }
+.visitor-section .session-list { border-inline:0 }
+.visitor-section .session-context strong { display:flex; gap:.4rem; align-items:baseline; font-weight:600; font-size:.88rem }
+.session-context svg { flex-shrink:0; align-self:start; margin-top:.15rem; color:var(--violet) }
+.visitor-section .session-row { padding-inline:.3rem; font-size:.83rem }
+.visitor-section .session-journey { display:block; overflow:visible; font-weight:550 }
+.visitor-section .inspector-journey li { border-left:1px solid var(--line); padding-left:1.5rem }
+.visitor-section .inspector-journey li::before { left:-.5rem; width:1rem; background:var(--paper); text-align:center }
+.visitor-section .inspector-journey span { color:var(--violet); font-size:.8rem }
+.visitor-section .session-inspector-backdrop { grid-template-columns:minmax(0,1fr) }
+.visitor-section .session-inspector { overflow-wrap:anywhere }
+.visitor-section .session-inspect:hover { border-color:var(--violet); color:var(--violet) }
+@media(min-width:1101px) {
+  .visitor-section .session-row { grid-template-columns:1fr 1.1fr 1.55fr 1.6fr 1fr auto; gap:1rem }
+}
+@media(max-width:640px) {
+  .visitor-section .visitor-heading { gap:1rem }
+  .visitor-section .visitor-export { gap:.4rem }
+  .visitor-section .visitor-export>span { display:none }
+  .visitor-section .visitor-filter-bar { margin-top:1rem }
+  .visitor-section .visitor-select-filters { grid-template-columns:repeat(2,minmax(0,1fr)) }
+  .visitor-section .visitor-select-filters select { min-width:0 }
+  .visitor-section .intelligence-metrics div { padding:.4rem .15rem; align-items:center; flex-direction:row }
+  .visitor-section .intelligence-metrics dt { font-size:.6rem; letter-spacing:.035em }
+  .visitor-section .intelligence-metrics dd { font-size:1rem }
+  .visitor-section .visitor-filter-summary { flex-direction:row; flex-wrap:wrap }
+  .visitor-section .session-row { padding-block:1.25rem; gap:.45rem }
+  .visitor-section .session-path { padding-block:.45rem }
+  .visitor-section .session-activity { max-width:none }
+  .visitor-section .session-identity strong { font-size:.94rem }
+}

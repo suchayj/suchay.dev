@@ -21,15 +21,15 @@ function baseSql(filters: SessionFilters, now: Date) {
   const start = date.startAt && date.startAt > retentionCutoff ? date.startAt : retentionCutoff;
   const conditions = [Prisma.sql`"visitedAt" >= ${start}`];
   if (date.endAt) conditions.push(Prisma.sql`"visitedAt" < ${date.endAt}`);
-  return { date, retentionCutoff, where: Prisma.join(conditions, " AND ") };
+  return { date, start, retentionCutoff, where: Prisma.join(conditions, " AND ") };
 }
 
-function sessionFilterSql(filters: SessionFilters) {
+function sessionFilterSql(filters: SessionFilters, cutoff: Date) {
   const conditions: Prisma.Sql[] = [];
   if (filters.ownership === "own") conditions.push(Prisma.sql`EXISTS (SELECT 1 FROM "OwnerDevice" d WHERE d."visitorKey" = s."visitorKey")`);
   if (!filters.ownership || filters.ownership === "external") conditions.push(Prisma.sql`NOT EXISTS (SELECT 1 FROM "OwnerDevice" d WHERE d."visitorKey" = s."visitorKey")`);
-  if (filters.visitor === "new") conditions.push(Prisma.sql`NOT EXISTS (SELECT 1 FROM "PageVisit" prior WHERE prior."visitorKey" = s."visitorKey" AND prior."visitedAt" < s."startAt")`);
-  if (filters.visitor === "returning") conditions.push(Prisma.sql`EXISTS (SELECT 1 FROM "PageVisit" prior WHERE prior."visitorKey" = s."visitorKey" AND prior."visitedAt" < s."startAt")`);
+  if (filters.visitor === "new") conditions.push(Prisma.sql`NOT EXISTS (SELECT 1 FROM "PageVisit" prior WHERE prior."visitorKey" = s."visitorKey" AND prior."visitedAt" >= ${cutoff} AND prior."sessionKey" <> s."sessionKey" AND prior."visitedAt" < s."startAt")`);
+  if (filters.visitor === "returning") conditions.push(Prisma.sql`EXISTS (SELECT 1 FROM "PageVisit" prior WHERE prior."visitorKey" = s."visitorKey" AND prior."visitedAt" >= ${cutoff} AND prior."sessionKey" <> s."sessionKey" AND prior."visitedAt" < s."startAt")`);
   if (filters.device && filters.device !== "all") {
     const expression = filters.device === "Tablet" ? "%tablet%" : filters.device === "Mobile" ? "%mobile%" : filters.device === "Desktop" ? "%" : "__unknown__";
     if (filters.device === "Desktop") conditions.push(Prisma.sql`COALESCE(first_visit."userAgent", '') NOT ILIKE '%mobile%' AND COALESCE(first_visit."userAgent", '') NOT ILIKE '%tablet%'`);
@@ -59,18 +59,21 @@ function sessionCte(where: Prisma.Sql) {
 export async function getSessionIntelligence(request: SessionRequest = {}) {
   const now = new Date();
   const filters = request.filters ?? {};
-  const { date, retentionCutoff, where } = baseSql(filters, now);
-  const sessionWhere = sessionFilterSql(filters);
+  const { date, start, retentionCutoff, where } = baseSql(filters, now);
+  const sessionWhere = sessionFilterSql(filters, retentionCutoff);
   const cte = sessionCte(where);
+  const eventWindow = date.endAt ? Prisma.sql`AND e."occurredAt" < ${date.endAt}` : Prisma.empty;
+  const matchedEvents = Prisma.sql`FROM "VisitorEvent" e JOIN filtered f USING ("visitorKey", "sessionKey")
+    WHERE e."occurredAt" >= ${start} ${eventWindow}`;
   const statsRows = await prisma.$queryRaw<StatsRow[]>(Prisma.sql`${cte} ${sessionWhere}) SELECT
     COUNT(*)::bigint AS sessions,
     COUNT(DISTINCT "visitorKey")::bigint AS visitors,
     COALESCE(SUM("pageCount"), 0)::bigint AS "pageViews",
-    COUNT(*) FILTER (WHERE NOT EXISTS (SELECT 1 FROM "PageVisit" prior WHERE prior."visitorKey" = filtered."visitorKey" AND prior."visitedAt" < filtered."startAt"))::bigint AS "newVisitors",
-    COUNT(*) FILTER (WHERE EXISTS (SELECT 1 FROM "PageVisit" prior WHERE prior."visitorKey" = filtered."visitorKey" AND prior."visitedAt" < filtered."startAt"))::bigint AS "returningVisitors",
-    (SELECT COUNT(*) FROM "VisitorEvent" e WHERE e."sessionKey" IN (SELECT "sessionKey" FROM filtered) AND e."type" = 'RESUME_VIEWED')::bigint AS "resumeViews",
-    (SELECT COUNT(*) FROM "VisitorEvent" e WHERE e."sessionKey" IN (SELECT "sessionKey" FROM filtered) AND e."type" = 'CONTACT_OPENED')::bigint AS "contactOpens",
-    (SELECT COUNT(*) FROM "VisitorEvent" e WHERE e."sessionKey" IN (SELECT "sessionKey" FROM filtered) AND e."type" IN ('RENTORA_OPENED', 'EDVORA_OPENED', 'LOOM_OPENED'))::bigint AS "productOpens"
+    COUNT(DISTINCT "visitorKey") FILTER (WHERE NOT EXISTS (SELECT 1 FROM "PageVisit" prior WHERE prior."visitorKey" = filtered."visitorKey" AND prior."visitedAt" >= ${retentionCutoff} AND prior."sessionKey" <> filtered."sessionKey" AND prior."visitedAt" < filtered."startAt"))::bigint AS "newVisitors",
+    COUNT(DISTINCT "visitorKey") FILTER (WHERE EXISTS (SELECT 1 FROM "PageVisit" prior WHERE prior."visitorKey" = filtered."visitorKey" AND prior."visitedAt" >= ${retentionCutoff} AND prior."sessionKey" <> filtered."sessionKey" AND prior."visitedAt" < filtered."startAt"))::bigint AS "returningVisitors",
+    (SELECT COUNT(*) ${matchedEvents} AND e."type" = 'RESUME_VIEWED')::bigint AS "resumeViews",
+    (SELECT COUNT(*) ${matchedEvents} AND e."type" = 'CONTACT_OPENED')::bigint AS "contactOpens",
+    (SELECT COUNT(*) ${matchedEvents} AND e."type" IN ('RENTORA_OPENED', 'EDVORA_OPENED', 'LOOM_OPENED'))::bigint AS "productOpens"
     FROM filtered`);
   const stats = statsRows[0];
   const totalSessions = Number(stats?.sessions ?? 0);
@@ -81,14 +84,23 @@ export async function getSessionIntelligence(request: SessionRequest = {}) {
   const rows = await prisma.$queryRaw<SessionRow[]>(Prisma.sql`${cte} ${sessionWhere}) SELECT "sessionKey", "visitorKey", "startAt", "endAt", "pageCount" FROM filtered ORDER BY "startAt" DESC, "sessionKey" DESC LIMIT ${pageSize} OFFSET ${offset}`);
   const sessionKeys = rows.map((row) => row.sessionKey);
   const visitorKeys = [...new Set(rows.map((row) => row.visitorKey))];
+  const window = { gte: start, lt: date.endAt };
   const [pageVisits, events, visitorVisits] = await Promise.all([
-    sessionKeys.length ? prisma.pageVisit.findMany({ where: { sessionKey: { in: sessionKeys } }, orderBy: [{ visitedAt: "asc" }, { id: "asc" }] }) : [],
-    sessionKeys.length ? prisma.visitorEvent.findMany({ where: { sessionKey: { in: sessionKeys } }, orderBy: [{ occurredAt: "asc" }, { id: "asc" }] }) : [],
-    visitorKeys.length ? prisma.pageVisit.findMany({ where: { visitorKey: { in: visitorKeys } }, orderBy: [{ visitedAt: "asc" }, { id: "asc" }] }) : [],
+    sessionKeys.length ? prisma.pageVisit.findMany({ where: { sessionKey: { in: sessionKeys }, visitedAt: window }, orderBy: [{ visitedAt: "asc" }, { id: "asc" }] }) : [],
+    sessionKeys.length ? prisma.visitorEvent.findMany({ where: { sessionKey: { in: sessionKeys }, occurredAt: window }, orderBy: [{ occurredAt: "asc" }, { id: "asc" }] }) : [],
+    visitorKeys.length ? prisma.pageVisit.findMany({ where: { visitorKey: { in: visitorKeys }, visitedAt: { gte: retentionCutoff } }, select: { sessionKey: true, visitorKey: true, path: true, visitedAt: true }, orderBy: [{ visitedAt: "asc" }, { id: "asc" }] }) : [],
   ]);
 
   const devices = visitorKeys.length ? await prisma.ownerDevice.findMany({ where: { visitorKey: { in: visitorKeys } }, select: { visitorKey: true, name: true } }) : [];
-  const sessions = rows.map((row) => ({ ...buildSession(row, pageVisits.filter((visit) => visit.sessionKey === row.sessionKey), events.filter((event) => event.sessionKey === row.sessionKey), visitorVisits.filter((visit) => visit.visitorKey === row.visitorKey)), ownerDeviceName: devices.find((device) => device.visitorKey === row.visitorKey)?.name ?? null }));
+  const sessions = rows.map(row => {
+    const matches = (item: { visitorKey: string; sessionKey: string }) =>
+      item.visitorKey === row.visitorKey && item.sessionKey === row.sessionKey;
+    const history = visitorVisits.filter(visit => visit.visitorKey === row.visitorKey);
+    return {
+      ...buildSession(row, pageVisits.filter(matches), events.filter(matches), history),
+      ownerDeviceName: devices.find(device => device.visitorKey === row.visitorKey)?.name ?? null,
+    };
+  });
   const metrics = {
     anonymousVisitors: Number(stats?.visitors ?? 0),
     sessions: totalSessions,
@@ -102,11 +114,13 @@ export async function getSessionIntelligence(request: SessionRequest = {}) {
   return { sessions, metrics, pagination: { page, totalPages, totalSessions, pageSize }, filter: date, retentionCutoff };
 }
 
-function buildSession(row: SessionRow, visits: PageVisit[], events: VisitorEvent[], history: PageVisit[]) {
+type HistoryVisit = Pick<PageVisit, "visitorKey" | "sessionKey" | "visitedAt" | "path">;
+function buildSession(row: SessionRow, visits: PageVisit[], events: VisitorEvent[], history: HistoryVisit[]) {
   const landing = visits[0];
-  const prior = history.filter((visit) => visit.visitedAt < row.startAt);
+  const located = visits.find(visit => visit.city || visit.region || visit.country);
+  const prior = history.some(visit => visit.sessionKey !== row.sessionKey && visit.visitedAt < row.startAt);
   const allSessionKeys = new Set(history.map((visit) => visit.sessionKey));
-  const previousSessionMap = new Map<string, PageVisit[]>();
+  const previousSessionMap = new Map<string, HistoryVisit[]>();
   for (const visit of history) {
     if (visit.sessionKey === row.sessionKey) continue;
     const existing = previousSessionMap.get(visit.sessionKey) ?? [];
@@ -124,7 +138,7 @@ function buildSession(row: SessionRow, visits: PageVisit[], events: VisitorEvent
   return {
     sessionId: anonymousSessionId(row.sessionKey),
     visitorLabel: anonymousVisitorLabel(row.visitorKey),
-    returning: prior.length > 0,
+    returning: prior,
     startAt: row.startAt,
     endAt: row.endAt,
     pageCount: Number(row.pageCount),
@@ -132,7 +146,7 @@ function buildSession(row: SessionRow, visits: PageVisit[], events: VisitorEvent
     journey: visits.map((visit, index) => ({ path: visit.path, label: readablePath(visit.path), visitedAt: visit.visitedAt, secondsToNext: visits[index + 1] ? Math.floor((visits[index + 1].visitedAt.getTime() - visit.visitedAt.getTime()) / 1000) : null })),
     device: agent,
     source,
-    location: [landing?.city, landing?.region, landing?.country].filter(Boolean).join(", ") || null,
+    location: [located?.city, located?.region, located?.country].filter(Boolean).join(", ") || null,
     context: landing ? { viewportWidth: landing.viewportWidth, viewportHeight: landing.viewportHeight, browserLanguage: landing.browserLanguage, browserTimezone: landing.browserTimezone, referrer: landing.referrer, utmSource: landing.utmSource, utmMedium: landing.utmMedium, utmCampaign: landing.utmCampaign, utmContent: landing.utmContent, utmTerm: landing.utmTerm } : null,
     engagement: events.map((event) => ({ type: event.type, label: eventLabels[event.type], occurredAt: event.occurredAt })),
     visitor: { firstSeen: history[0]?.visitedAt ?? row.startAt, lastSeen: history.at(-1)?.visitedAt ?? row.endAt, sessions: allSessionKeys.size, pageViews: history.length, previousSessions },

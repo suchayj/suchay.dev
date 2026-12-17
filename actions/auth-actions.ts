@@ -21,7 +21,7 @@ export async function loginAction(_: ActionState, formData: FormData): Promise<A
   } catch {
     return { status: "error", message: "CareerOS is temporarily unavailable. Please try again." };
   }
-  redirect("/career");
+  redirect("/career/enquiries");
 }
 
 export async function logoutAction() {

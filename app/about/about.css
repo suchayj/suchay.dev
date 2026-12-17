@@ -66,3 +66,29 @@
   .beyond{padding-top:4.5rem;padding-bottom:4.5rem;gap:2.5rem}.beyond .about-photo{min-height:380px;height:52svh}.beyond h2,.about-closing h2{font-size:2.8rem}
   .about-closing{padding-top:4.5rem;padding-bottom:3rem}.closing-actions{margin-top:2.5rem}.closing-meta{margin-top:3rem}
 }
+.closing-meta small { font-size:.7rem; color:var(--about-muted) }
+.closing-meta a { display:inline-flex; align-items:center; min-height:44px; gap:.35rem }
+.closing-meta>div:last-child a span { display:inline }
+.closing-meta>div:last-child>span { flex-direction:row; flex-wrap:wrap; gap:0 1rem }
+@media(max-width:760px){.closing-meta>div:last-child{grid-column:1/-1}}
+
+.about-page .about-hero {
+  display:grid; grid-template-columns:minmax(0,1fr) minmax(280px,36%);
+  gap:clamp(2rem,6vw,6rem); padding-block:clamp(3rem,5vw,5rem);
+}
+.about-hero-copy h1 { margin:0; line-height:1.02; letter-spacing:-.05em; text-wrap:balance }
+.about-hero-copy h1 em { display:block }
+.about-hero .about-photo { min-height:0; aspect-ratio:1; border:0; width:100% }
+.about-hero .about-photo::after { display:none }
+.about-hero .about-photo img { filter:none }
+.about-page :is(.statement,.about-closing) { padding-block:clamp(3rem,5vw,5rem); gap:clamp(1.5rem,5vw,5rem) }
+.statement-body p:last-child { margin-bottom:0 }
+.statement-body a { display:inline-flex; align-items:center; min-height:44px }
+@media(max-width:760px){
+  .about-page .about-hero { grid-template-columns:1fr; gap:1.75rem; padding-block:2.5rem }
+  .about-hero .about-photo { aspect-ratio:1.2; max-height:380px }
+  .about-hero-copy h1 { font-size:clamp(2.25rem,10vw,3rem) }
+  .about-intro { margin-top:1rem }
+  .about-page .statement { grid-template-columns:1fr }
+  .statement blockquote,.statement h2,.about-closing h2 { font-size:2rem }
+}

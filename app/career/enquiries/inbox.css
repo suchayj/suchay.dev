@@ -1,0 +1,82 @@
+.inbox-heading, .enquiry-detail header {
+  padding-bottom:clamp(1.25rem,3vw,2rem);
+  border-bottom:1px solid var(--line);
+}
+.inbox-heading { display:flex; justify-content:space-between; align-items:end; gap:1rem; flex-wrap:wrap }
+.inbox-heading .eyebrow, .enquiry-detail .eyebrow { margin-bottom:.8rem }
+.inbox-heading h1, .enquiry-detail h1, .missing-enquiry { font-size:clamp(2rem,4vw,3rem); font-weight:600; letter-spacing:-.05em; line-height:1.12 }
+.voice-config, .channel, .inbox-back, .enquiry-voice h2 {
+  display:inline-flex; gap:.55rem; align-items:center;
+}
+.voice-config, .channel, .sender time, .preview>span, .follow-up, .enquiry-detail time, .call-state, .enquiry-body aside>p {
+  color:var(--muted); font-size:.8rem;
+}
+.voice-config { margin-bottom:.25rem }
+.career-app .inbox-filters { gap:clamp(.9rem,3vw,2rem); flex-wrap:wrap; border-bottom:1px solid var(--line) }
+.career-app .inbox-filters a { min-height:52px; display:flex; align-items:center; gap:.45rem; border-bottom:2px solid transparent }
+.inbox-filters span { font-size:.73rem; font-variant-numeric:tabular-nums; font-weight:450 }
+.career-app .inbox-filters [aria-current] { border-color:var(--violet) }
+.inbox-row {
+  display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.8fr) 7rem 5.5rem auto;
+  align-items:center; gap:clamp(1rem,3vw,2.5rem); padding:1.4rem .4rem; border-bottom:1px solid var(--line);
+}
+.sender, .preview { display:grid; gap:.3rem; min-width:0; overflow-wrap:anywhere }
+.sender strong { font-size:1rem; letter-spacing:-.025em; font-weight:640 }
+.preview strong, .preview>span { font-size:.9rem }
+.preview strong { font-weight:550 }
+.preview>span { white-space:nowrap; text-overflow:ellipsis; overflow:hidden }
+.follow-up { font-weight:550 }
+.follow-up[data-new=true], .inbox-row:hover .open-enquiry, .inbox-empty a, .enquiry-body aside>a { color:var(--violet) }
+.follow-up[data-new=true]::before { content:""; display:inline-block; width:.4rem; height:.4rem; border-radius:50%; background:currentColor; margin-right:.45rem; vertical-align:.1em }
+.inbox-row:is(:hover,:focus-visible) { background:color-mix(in srgb,var(--violet) 5%,transparent) }
+.inbox-empty { padding:clamp(3rem,8vw,6rem) 0; text-align:center }
+.inbox-empty svg { margin:0 auto 1rem; color:var(--violet) }
+.inbox-empty h2 { font-size:1.35rem; font-weight:600; letter-spacing:-.025em }
+.inbox-empty p { max-width:38ch; margin:.5rem auto; color:var(--muted); font-size:.9rem }
+.inbox-empty a, .inbox-back, .enquiry-body aside>a { display:inline-flex; min-height:44px; align-items:center; font-size:.88rem; font-weight:550 }
+.inbox-back { margin-bottom:1rem; color:var(--muted) }
+.inbox-back:hover, .enquiry-body a:hover, .inbox-empty a:hover { text-decoration:underline; text-underline-offset:4px }
+.enquiry-detail { overflow-wrap:anywhere }
+.enquiry-detail time { display:block; margin-top:.75rem }
+.enquiry-body { display:grid; grid-template-columns:minmax(0,1fr) minmax(17rem,32%); gap:2rem 6%; align-items:start; margin-top:2rem }
+.enquiry-body h2 { font-size:1.14rem; font-weight:620; letter-spacing:-.025em; margin-bottom:.7rem }
+.enquiry-message p, .enquiry-voice p { white-space:pre-wrap; line-height:1.75; max-width:68ch }
+.enquiry-body aside { grid-column:2; grid-row:1 / span 2; display:grid; border-left:1px solid var(--line); padding-left:clamp(1.25rem,3vw,2.5rem) }
+.enquiry-body aside>a { width:fit-content; max-width:100% }
+.enquiry-body aside>p { margin-top:.4rem }
+.enquiry-controls { margin-top:1.5rem; border-top:1px solid var(--line); padding-top:1.5rem }
+.enquiry-controls form { display:grid; gap:.75rem; font-size:.85rem }
+.enquiry-controls p:empty { display:none }
+.enquiry-controls label:has(select) { display:grid; gap:.6rem; font-weight:550 }
+.enquiry-controls select { width:100%; height:44px; border:1px solid var(--line); background:var(--paper); padding-inline:.6rem; font-size:1rem }
+.enquiry-controls .btn { justify-content:center; min-height:44px }
+.enquiry-controls details { margin-top:.75rem; color:var(--muted) }
+.enquiry-body summary { cursor:pointer; font-size:.85rem; padding:.8rem 0 }
+.enquiry-voice { grid-column:1; border-top:1px solid var(--line); padding-top:1.5rem }
+.enquiry-voice .enquiry-audio h3 { margin-top:0 }
+.enquiry-voice h3 { font-weight:600; margin:1.25rem 0 .35rem; font-size:.9rem }
+.enquiry-voice p, .enquiry-voice summary { font-size:.9rem }
+.enquiry-voice .call-state, .enquiry-audio p { color:var(--muted); font-size:.82rem }
+.enquiry-audio :is(button,audio) { max-width:100%; margin-block:.6rem }
+.enquiry-voice details { margin-top:1rem; border-top:1px solid var(--line) }
+@media (max-width:800px) {
+  .inbox-row { grid-template-columns:minmax(0,1fr) auto auto; grid-template-areas:"sender status arrow" "preview preview preview" "channel channel channel"; gap:.75rem; padding:1.25rem 0 }
+  .sender { grid-area:sender }
+  .preview { grid-area:preview }
+  .preview>span { white-space:normal; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical }
+  .follow-up { grid-area:status }
+  .open-enquiry { grid-area:arrow }
+  .channel { grid-area:channel }
+  .enquiry-body { display:flex; flex-direction:column; gap:1.5rem; align-items:stretch; margin-top:1.5rem }
+  .enquiry-body aside { order:1; padding:1.5rem 0 0; border-left:0; border-top:1px solid var(--line) }
+  .enquiry-controls form { max-width:24rem }
+}
+@media (max-width:500px) {
+  .career-app .inbox-filters { gap:.25rem; justify-content:space-between; font-size:.78rem }
+  .career-app .inbox-filters a { gap:.25rem }
+  .sender time { font-size:.72rem }
+}
+@media (max-width:370px) {
+  .career-app .inbox-filters a { flex-direction:column; justify-content:center; gap:0 }
+  .inbox-row { grid-template-areas:"sender sender arrow" "preview preview preview" "channel status status" }
+}

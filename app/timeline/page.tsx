@@ -28,13 +28,20 @@ export default function TimelinePage() {
   return <main className="timeline-page" id="main-content">
     <SiteHeader current="/timeline" />
     <section className="timeline-hero timeline-shell">
-      <div><p className="timeline-kicker"><span /> Now · Work Timeline</p><h1>Building production software across <em>Full Stack, Platform and GenAI.</em></h1><p className="timeline-deck">Enterprise foundations became banking platforms, then large-scale financial systems. Today, that experience shapes dependable AI-first products.</p><div className="timeline-actions"><Link className="btn btn-primary" href="/work/rentora">View selected work <span aria-hidden="true">→</span></Link><Link className="btn btn-secondary" href="/contact">Start a conversation <span aria-hidden="true">↗</span></Link></div></div>
-      <div className="now-signal" aria-label="Current engineering focus"><span>NOW</span><strong>Independent products</strong><i/><strong>AI-native workflows</strong><i/><strong>Production systems</strong><small>{currentCompany.period}</small></div>
+      <div>
+        <p className="timeline-kicker"><span /> Work Timeline</p>
+        <h1>From banking systems to <em>independent products.</em></h1>
+        <p className="timeline-deck">Today I build software for rental teams and schools, drawing on my experience with payments and identity at Barclays.</p>
+      </div>
+      <Link className="btn btn-secondary" href="/contact">Get in touch <span aria-hidden="true">↗</span></Link>
     </section>
 
     <section className="timeline-chapter current timeline-shell" aria-labelledby="current-title">
       <ChapterMark year="2026" period={currentCompany.period} label="Current" />
-      <header className="chapter-heading"><div><p className="timeline-kicker">{currentCompany.name}</p><h2 id="current-title">Dependable systems, with intelligence in the <em>right places.</em></h2></div><p>AI-first and agentic product engineering built end to end—from domain model and product interface to deployment, evaluation and human decision boundaries.</p></header>
+      <header className="chapter-heading">
+        <h2 id="current-title">{currentCompany.name}</h2>
+        <p>I lead design, engineering and delivery. Where I use AI, people retain control of consequential decisions.</p>
+      </header>
       <div className="current-systems">{getProjectsForCompany("independent").map((project, index) => <CurrentProject project={project} index={index} key={project.id} />)}</div>
     </section>
 
@@ -60,7 +67,7 @@ export default function TimelinePage() {
       <div className="progression" aria-label="Engineering progression"><span>Software engineering</span><i/><span>Full stack products</span><i/><span>Banking systems</span><i/><span>Enterprise engineering</span><i/><span>AI-first products</span></div>
     </section>
 
-    <section className="timeline-closing timeline-shell"><p className="timeline-kicker">Now</p><h2>Enterprise depth.<br/><em>Product ownership.</em></h2><p>Building modern software products with teams that care about how systems behave beyond the happy path.</p><div className="timeline-actions"><Link className="btn btn-primary" href="/about">View profile <span aria-hidden="true">↗</span></Link><Link className="btn btn-secondary" href="/work/rentora">View projects <span aria-hidden="true">→</span></Link></div></section>
+    <section className="timeline-closing timeline-shell"><p className="timeline-kicker">Now</p><h2>Enterprise depth.<br/><em>Product ownership.</em></h2><p>Building modern software products with teams that care about how systems behave beyond the happy path.</p><div className="timeline-actions"><Link className="btn btn-primary" href="/about">View profile <span aria-hidden="true">↗</span></Link><Link className="btn btn-secondary" href="/work/rentora">Explore Rentora <span aria-hidden="true">→</span></Link></div></section>
     <HomeFooter />
   </main>;
 }

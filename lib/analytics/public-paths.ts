@@ -1,5 +1,5 @@
 const publicPaths = new Set([
-  "/", "/work", "/timeline", "/capabilities", "/about", "/contact", "/resume",
+  "/", "/work", "/timeline", "/capabilities", "/about", "/contact", "/resume", "/privacy",
 ]);
 
 export function isTrackablePublicPath(path: string) {

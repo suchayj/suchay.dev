@@ -14,7 +14,7 @@ export function anonymousSessionId(sessionKey: string) {
 export function readablePath(path: string) {
   const names: Record<string, string> = {
     "/": "Home", "/timeline": "Work Timeline", "/capabilities": "Capabilities", "/about": "About",
-    "/resume": "Résumé", "/contact": "Contact", "/work/rentora": "Rentora", "/work/edvora": "Edvora", "/work/loom": "Loom",
+    "/resume": "Résumé", "/resume/print": "Résumé print", "/privacy": "Privacy", "/contact": "Contact", "/work/rentora": "Rentora", "/work/edvora": "Edvora", "/work/loom": "Loom",
   };
   return names[path] ?? path;
 }
@@ -22,6 +22,7 @@ export function readablePath(path: string) {
 export function observedDuration(start: Date, end: Date, pages: number) {
   if (pages <= 1) return "Single recorded page view";
   const seconds = Math.floor((end.getTime() - start.getTime()) / 1_000);
+  if (seconds === 0 && end > start) return "Under 1s observed activity";
   if (seconds <= 0) return "Multiple page views at the same recorded time";
   const minutes = Math.floor(seconds / 60);
   const remainder = seconds % 60;

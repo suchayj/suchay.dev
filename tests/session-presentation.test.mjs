@@ -15,12 +15,15 @@ test("maps known journey paths and preserves unknown paths", () => {
   assert.equal(readablePath("/"), "Home");
   assert.equal(readablePath("/timeline"), "Work Timeline");
   assert.equal(readablePath("/work/rentora"), "Rentora");
+  assert.equal(readablePath("/resume/print"), "Résumé print");
+  assert.equal(readablePath("/privacy"), "Privacy");
   assert.equal(readablePath("/future/path"), "/future/path");
 });
 
 test("reports only observed activity and treats one-page sessions honestly", () => {
   const start = new Date("2026-09-06T02:24:00Z");
   assert.equal(observedDuration(start, start, 1), "Single recorded page view");
+  assert.equal(observedDuration(start, new Date(start.getTime() + 500), 2), "Under 1s observed activity");
   assert.equal(observedDuration(start, start, 2), "Multiple page views at the same recorded time");
   assert.equal(observedDuration(start, new Date("2026-09-06T02:27:18Z"), 4), "3m 18s observed activity");
 });

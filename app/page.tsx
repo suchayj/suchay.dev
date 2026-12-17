@@ -48,8 +48,8 @@ export default function Home() {
 
       <section className="about section" id="about">
         <p className="eyebrow"><span /> About</p>
-        <h2>Engineering with the whole lifecycle <em>in view.</em></h2>
-        <p>I build across the whole product: understanding the operation, choosing the architecture, creating the interface and services, and delivering it. Outside work, fitness, wildlife, travel and music keep my perspective wider than a screen.</p>
+        <h2>Away from <em>the keyboard.</em></h2>
+        <p>Outside work, I make time for fitness, wildlife, travel and music. Pune is home.</p>
         <Link className="home-text-link" href="/about">Read the story <span aria-hidden="true">→</span></Link>
       </section>
 

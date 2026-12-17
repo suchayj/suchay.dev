@@ -28,31 +28,27 @@ export default async function CaseStudyPage({ params }: { params: Promise<{ slug
       <CaseStudyStructuredData project={project} />
       <section className="case-hero">
         <div>
-          <p className="eyebrow"><span /> Case study · 0{index + 1}</p>
+          <p className="eyebrow"><span /> Independent product · Case study</p>
           <ProductName as="h1" slug={project.slug} name={project.name} />
           <p className="case-proposition">{project.proposition}</p>
-          <p className="case-label">Independent product · End-to-end engineering</p>
         </div>
-        <div className="case-system" role="img" aria-label={`${project.name}: from understanding the problem to production delivery`}>
-          <span>Problem</span><i /><span>Design</span><i /><span>Build</span><i /><span>Delivery</span>
+        <div className="case-decision">
+          <h2 className="case-label">Engineering decision</h2>
+          <p>{project.decision}</p>
         </div>
       </section>
       <section className="case-body">
-        <div><p className="case-label">The problem</p><h2>Start with the work people need to do.</h2></div>
-        <div><p>{project.problem}</p><p>{project.simpleExplanation}</p></div>
+        <div><p className="case-label">The problem</p><h2>{project.problem}</h2></div>
+        <div><p>{project.simpleExplanation}</p></div>
       </section>
       <section className="case-body">
         <div><p className="case-label">What I built</p><h2>{project.built}</h2></div>
         <div><p>{project.description}</p><ul>{project.tags.map(tag => <li key={tag}>{tag}</li>)}</ul></div>
       </section>
       <section className="case-body">
-        <div><p className="case-label">An engineering decision</p><h2>Make the important behaviour explicit.</h2></div>
-        <div><p>{project.decision}</p></div>
-      </section>
-      <section className="case-body">
-        <div><p className="case-label">My responsibility</p><h2>Own the product beyond an individual feature.</h2></div>
+        <div><p className="case-label">My responsibility</p><h2>How I deliver {project.name}.</h2></div>
         <div>
-          <p>I lead this independent product from understanding the problem and shaping the design through implementation, delivery and iteration.</p>
+          <p>I lead {project.name} from the first design through implementation, release and iteration.</p>
           <p>{project.delivery}</p>
           <Link className="btn btn-primary" href="/contact">Discuss this project <span aria-hidden="true">→</span></Link>
           <p><a href={project.productUrl} target="_blank" rel="noopener noreferrer">{project.productLabel} <span aria-hidden="true">↗</span></a></p>

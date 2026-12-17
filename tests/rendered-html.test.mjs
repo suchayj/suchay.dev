@@ -47,7 +47,7 @@ test("renders the production portfolio", async () => {
   assert.equal(response.status, 200);
   const html = await response.text();
   assert.match(html, /<title>Suchay Janbandhu — Full Stack, AI &amp; Distributed Systems Engineer<\/title>/i);
-  assert.match(html, /I build software that moves from complex ideas/);
+  assert.match(html, /I build software for <em>complex workflows\.<\/em>/);
   assert.match(html, /Edvora/);
   assert.match(html, /Rentora/);
   assert.doesNotMatch(html, /Streamora/);
@@ -89,7 +89,7 @@ test("renders the biography and an optimized authentic image", async () => {
   assert.equal(response.status, 200);
   const html = await response.text();
   assert.match(html, /<title>About Suchay Janbandhu — Full Stack Engineer in Pune<\/title>/i);
-  assert.match(html, /turning ambiguous, operational problems/);
+  assert.match(html, /I’m Suchay, a full-stack engineer based in Pune/);
   assert.match(html, /A working philosophy/);
   assert.match(html, /Beyond the code/);
   assert.match(html, /beach-goggle\.jpg/);
@@ -136,8 +136,8 @@ test("redirects only the retired work index to Work Timeline", async () => {
   assert.equal(retiredPrivateProject.status, 404);
 });
 
-test("keeps the career dashboard and dedicated Visitors page behind authentication", async () => {
-  for (const path of ["/career", "/visitors"]) {
+test("protects the inbox, retired job routes, costs, profile and Visitors", async () => {
+  for (const path of ["/career", "/career/jobs", "/career/companies", "/career/costs", "/career/profile", "/visitors"]) {
     const response = await fetch(`${baseUrl}${path}`, { redirect: "manual" });
     assert.equal(response.status, 307, path);
     assert.equal(response.headers.get("location"), "/login", path);
@@ -237,6 +237,7 @@ test("renders authentic product marks beside visible case-study names", async ()
   for (const [slug, asset] of expectations) {
     const html = await (await render(`/work/${slug}`)).text();
     assert.match(html, asset);
+    assert.match(html, /<h2 class="case-label">Engineering decision<\/h2>/);
     assert.match(html, new RegExp(`<h1[^>]*>[\\s\\S]*${slug}`, "i"));
   }
 });

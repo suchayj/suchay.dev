@@ -65,3 +65,23 @@ test("packaged IPv4 and IPv6 databases resolve real addresses entirely offline",
     }
   } finally { globalThis.fetch = originalFetch; }
 });
+test("uses the visitor address only behind a verified Cloudflare peer", async () => {
+  for (const [peer, client, expected] of [
+    ["172.64.10.2", "8.8.8.8", "8.8.8.8"],
+    ["2606:4700::1234", "2001:4860:4860::8888", "2001:4860:4860::8888"],
+    ["::ffff:104.16.20.4", "8.8.4.4", "8.8.4.4"],
+    ["8.8.8.8", "1.1.1.1", "8.8.8.8"],
+  ]) {
+    const headers = new Headers({ "x-real-ip": peer, "cf-connecting-ip": client });
+    assert.deepEqual(await resolve(headers, { lookup: async ip => { assert.equal(ip, expected); return record; } }), location);
+  }
+});
+
+test("does not geolocate a proxy when the visitor address is absent or unsafe", async () => {
+  for (const ip of ["", "127.0.0.1", "8.8.8.8, 1.1.1.1", "2a06:98c0:3600::103", "104.16.0.1"]) {
+    const headers = new Headers({ "x-real-ip": "172.64.20.4", "cf-connecting-ip": ip });
+    let lookedUp = false;
+    assert.deepEqual(await resolve(headers, { lookup: async () => { lookedUp = true; return record; } }), empty);
+    assert.equal(lookedUp, false);
+  }
+});

@@ -35,6 +35,34 @@ function field(value: unknown, max = 120) {
   return typeof value === "string" ? value.trim().slice(0, max) || null : null;
 }
 
+// Published edge ranges: https://www.cloudflare.com/ips/ (reviewed Dec 2026).
+// Only trust the single client address for a connection from an actual edge.
+const cloudflare = new BlockList();
+for (const cidr of [
+  "173.245.48.0/20",  "103.21.244.0/22",  "103.22.200.0/22",
+  "103.31.4.0/22",  "141.101.64.0/18",  "108.162.192.0/18",
+  "190.93.240.0/20",  "188.114.96.0/20",  "197.234.240.0/22",
+  "198.41.128.0/17",  "162.158.0.0/15",  "104.16.0.0/13",
+  "104.24.0.0/14",  "172.64.0.0/13",  "131.0.72.0/22",
+  "2400:cb00::/32",  "2606:4700::/32",  "2803:f800::/32",
+  "2405:b500::/32",  "2405:8100::/32",  "2a06:98c0::/29",
+  "2c0f:f248::/32",
+]) {
+  const [network, bits] = cidr.split("/");
+  cloudflare.addSubnet(network, Number(bits), network.includes(":") ? "ipv6" : "ipv4");
+}
+
+function isEdge(ip: string) {
+  return cloudflare.check(ip, isIP(ip) === 6 ? "ipv6" : "ipv4");
+}
+
+function visitorIp(headers: Headers) {
+  const peer = publicIp(headers.get("x-real-ip"));
+  if (!peer || !isEdge(peer)) return peer;
+  const client = publicIp(headers.get("cf-connecting-ip"));
+  return client && !isEdge(client) ? client : null;
+}
+
 /** Production Nginx overwrites X-Real-IP; the app must stay behind that proxy. */
 export async function resolveVisitorLocation(headers: Headers, options: Options = {}): Promise<Location> {
   const trustGeo = options.trustGeoHeaders ?? process.env.TRUST_ANALYTICS_PROXY === "true";
@@ -44,7 +72,7 @@ export async function resolveVisitorLocation(headers: Headers, options: Options 
     city: field(headers.get("x-geo-city")),
   } : { ...empty };
   if (supplied.country || supplied.region || supplied.city) return supplied;
-  const ip = publicIp(headers.get("x-real-ip"));
+  const ip = visitorIp(headers);
   if (!ip) return supplied;
   try {
     const result = await (options.lookup ?? lookupLocal)(ip);

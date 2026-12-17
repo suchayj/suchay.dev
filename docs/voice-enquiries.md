@@ -6,7 +6,8 @@ Public phone links/numbers are removed from About, Contact and both resume surfa
 Visitors submit name, email, reason, context and consent; international phone is optional.
 Their details are self-reported, not verified. No OTP, telecom provider, transfer or phone dialling is involved.
 Written enquiries work even when voice is disabled. An enquiry is committed before microphone permission is requested.
-CareerOS → Enquiries is protected by the existing owner session and supports status updates, pagination, transcripts, summaries and explicit deletion.
+After sign-in, CareerOS opens directly to Enquiries. Each contact form submission has one entry, with any voice conversation inside. Opening an email draft does not create an entry.
+The inbox is protected by the existing owner session and supports status updates, pagination, transcripts, summaries and explicit deletion.
 With explicit recording consent, microphone and assistant audio are mixed in the browser and uploaded incrementally to private DigitalOcean Spaces objects under projects/suchay.dev/conversations/<enquiry-id>/. Owner-only playback issues a 60-second signed URL; the object itself stays private. Existing conversations cannot gain recordings retrospectively. Interrupted recordings are marked partial. Deleting an enquiry removes its recording and temporary parts before deleting the database row. See /privacy for the visitor disclosure.
 
 ## Enable through Loom
@@ -59,7 +60,7 @@ A real voice smoke test requires the API key: verify microphone permission, audi
 
 ## Per-call cost tracking
 
-CareerOS → Call costs (`/career/costs`) shows a rolling 30-day subtotal and paginated call breakdowns. Currency conversion and optional tax are user-entered assumptions, not a fetched bank rate. The forecast is labelled speech-only and excludes repeated context, text, transcription and summaries.
+CareerOS → AI costs (`/career/costs`) shows a rolling 30-day subtotal and paginated call breakdowns. Currency conversion and optional tax are user-entered assumptions, not a fetched bank rate. The forecast is labelled speech-only and excludes repeated context, text, transcription and summaries.
 
 New calls store provider usage events separately for VOICE, TRANSCRIPTION and SUMMARY. Each event is deduplicated using enquiry + provider response/item ID, and saves its model, original usage counters, priced line items, standard USD cost and rate version. Cached tokens are subsets of input, not an additional charge. Historical rows are never repriced on page load. Missing usage, unsupported categories and unknown models remain unpriced. Older calls do not have enough information for an accurate backfill. Deleting an enquiry cascades to its usage records, so totals cover retained enquiries only.
 
