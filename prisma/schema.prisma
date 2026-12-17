@@ -176,6 +176,11 @@ model OwnerLogin {
 }
 
 // Contact details are self-reported, never treated as verified identity.
+model VoiceSettings {
+  id      String  @id @default("site")
+  enabled Boolean @default(false)
+}
+
 model VoiceEnquiry {
   id             String   @id @default(cuid())
   name           String

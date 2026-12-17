@@ -10,6 +10,11 @@ class FakeSocket extends EventEmitter {
   close() { this.emit("close"); }
 }
 mock.module("ws", { defaultExport: FakeSocket });
+let available = true;
+mock.module("../services/voice-settings", { namedExports: {
+  voiceAvailable: async () => available,
+  requireVoice: async () => { if (!available) throw new Error("Disabled"); },
+} });
 const { connectVoice, endVoice } = await import("../services/voice-runtime");
 const prefix = `runtime-test-${randomUUID()}`;
 process.env.OPENAI_API_KEY = "test-only-key";
@@ -100,4 +105,13 @@ test("a cancelled connecting enquiry never leaves an unmonitored provider call",
   const before = requests.filter(request => request.path.endsWith("/hangup")).length;
   await assert.rejects(connectVoice(row.id, "v=0\r\noffer", prefix));
   assert.equal(requests.filter(request => request.path.endsWith("/hangup")).length, before + 1);
+});
+test("off prevents a provider request, even after admission", async () => {
+  const row = await create();
+  const before = requests.length;
+  available = false;
+  try {
+    await assert.rejects(connectVoice(row.id, "v=0", prefix), /Disabled/);
+    assert.equal(requests.length, before);
+  } finally { available = true; }
 });

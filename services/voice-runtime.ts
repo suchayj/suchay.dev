@@ -1,3 +1,4 @@
+import { requireVoice, voiceAvailable } from "./voice-settings";
 import { recoverRecordingLater } from "@/services/voice-recordings";
 import { recordVoiceUsage } from "@/services/voice-costs";
 import WebSocket from "ws";
@@ -28,7 +29,7 @@ async function summarise(id: string) {
   const fallback = enquiry.transcript ? "Conversation saved below. An automatic summary was unavailable; review the transcript before following up." : "No voice transcript was captured. Follow up using the visitor’s submitted message.";
   let summary = fallback;
   let summaryKind = "FALLBACK";
-  if (enquiry.transcript) {
+  if (enquiry.transcript && await voiceAvailable()) {
     const summaryModel = process.env.OPENAI_SUMMARY_MODEL || "gpt-5.4-mini";
     try {
       const response = await fetch(`${api}/responses`, {
@@ -54,6 +55,7 @@ async function summarise(id: string) {
 }
 
 export async function connectVoice(id: string, sdp: string, safetyId: string) {
+  await requireVoice();
   const model = process.env.OPENAI_REALTIME_MODEL || "gpt-realtime-2.1-mini";
   await prisma.voiceEnquiry.update({ where: { id }, data: { costTrackingVersion: 1, voiceModel: model } });
   const enquiry = await prisma.voiceEnquiry.findUniqueOrThrow({ where: { id }, select: { reason: true, message: true } });

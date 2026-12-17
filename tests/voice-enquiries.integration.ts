@@ -3,6 +3,7 @@ import { after, test } from "node:test";
 import { randomUUID } from "node:crypto";
 import { enquirySchema } from "../lib/voice/validation";
 import { createEnquiry, authorizeEnquiry, reserveVoice } from "../services/voice-enquiries";
+import { setVoiceEnabled, voiceAvailable } from "../services/voice-settings";
 import { prisma } from "../lib/db";
 import { checkOrigin, readJson } from "../lib/voice/http";
 const caller = `voice-test-${randomUUID()}`;
@@ -40,13 +41,33 @@ test("durably captures mandatory details, scopes access and serialises admission
   const attempts = await Promise.allSettled(Array.from({ length: 4 }, () => createEnquiry(input, caller)));
   assert.equal(attempts.filter(value => value.status === "fulfilled").length, 2);
   assert.equal(attempts.filter(value => value.status === "rejected").length, 2);
+  assert.equal(row.audioConsent, false);
+});
+
+test("defaults off, blocks stale sessions and serialises paid admission", async () => {
+  const url = new URL(process.env.DATABASE_URL!);
+  assert.ok(["localhost","127.0.0.1"].includes(url.hostname) && url.searchParams.get("schema") === "careeros_ui_qa",
+    "Use an isolated local careeros_ui_qa schema for switch tests");
   process.env.VOICE_ENABLED = "true";
-  process.env.OPENAI_API_KEY = "test-only-not-a-real-key";
+  process.env.OPENAI_API_KEY = "test-only";
   for (const key of ["DO_SPACES_KEY", "DO_SPACES_SECRET", "DO_SPACES_REGION", "DO_SPACES_BUCKET", "DO_SPACES_ENDPOINT"]) process.env[key] = "test-only";
-  const reserved = await Promise.allSettled([reserveVoice(saved.id), reserveVoice(saved.id)]);
-  assert.equal(reserved.filter(value => value.status === "fulfilled").length, 1);
-  assert.equal(reserved.filter(value => value.status === "rejected").length, 1);
-  assert.equal((await prisma.voiceEnquiry.findUniqueOrThrow({ where: { id: saved.id } })).state, "CONNECTING");
+  assert.equal(await voiceAvailable(), false);
+  const data = { ...input, email: caller + "-switch@example.com", phone: "" };
+  const first = await createEnquiry(data, caller+"-switch");
+  assert.equal(first.voiceAvailable, false);
+  try {
+    await setVoiceEnabled(true);
+    await assert.rejects(reserveVoice(first.id), {status:403});
+    const saved = await createEnquiry(data, caller+"-switch");
+    assert.equal(saved.voiceAvailable,true);
+    await setVoiceEnabled(false);
+    await assert.rejects(reserveVoice(saved.id), {status:503});
+    await setVoiceEnabled(true);
+    const reserved = await Promise.allSettled([reserveVoice(saved.id), reserveVoice(saved.id)]);
+    assert.equal(reserved.filter(value => value.status === "fulfilled").length, 1);
+    assert.equal(reserved.filter(value => value.status === "rejected").length, 1);
+    assert.equal((await prisma.voiceEnquiry.findUniqueOrThrow({ where: { id: saved.id } })).state, "CONNECTING");
+  } finally { await setVoiceEnabled(false); }
 });
 
 

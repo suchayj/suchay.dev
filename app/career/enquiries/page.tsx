@@ -3,7 +3,7 @@ import { ArrowRight, AudioLines, Inbox, Mail } from "lucide-react";
 import { prisma } from "@/lib/db";
 import { requireUser } from "@/services/auth-service";
 import { formatCareerDateTime } from "@/lib/analytics/visitor-presentation";
-import { voiceEnabled } from "@/lib/voice/validation";
+import { VoiceControl } from "@/components/career/voice-control";
 import { EnquiryDetail } from "@/components/career/enquiry-detail";
 import "./inbox.css";
 
@@ -50,7 +50,7 @@ export default async function EnquiriesPage({ searchParams }: { searchParams: Pr
   return <div className="inbox">
     <header className="inbox-heading">
       <div><p className="eyebrow"><span /> Contact form</p><h1>Enquiries</h1></div>
-      <span className="voice-config"><AudioLines size={16} aria-hidden="true" /> AI voice {voiceEnabled() ? "enabled" : "off"}</span>
+      <VoiceControl />
     </header>
     <nav aria-label="Filter by follow-up status" className="inbox-filters">
       {Object.entries({ "": "All", ...filters }).map(([key, label]) =>

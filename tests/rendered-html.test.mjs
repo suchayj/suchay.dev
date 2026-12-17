@@ -30,7 +30,7 @@ async function render(path = "/") {
 before(async () => {
   server = spawn(process.execPath, ["node_modules/next/dist/bin/next", "start", "-H", host, "-p", String(port)], {
     cwd: process.cwd(),
-    env: { ...process.env, NODE_ENV: "production" },
+    env: { ...process.env, NODE_ENV: "production", VOICE_ENABLED: "false" },
     stdio: ["ignore", "pipe", "pipe"],
   });
   server.stdout.on("data", (chunk) => { serverOutput += chunk; });
@@ -248,6 +248,9 @@ test("public contact and resume surfaces hide the owner's mobile and expose the 
     const response = await render(path);
     assert.equal(response.status, 200);
     const html = await response.text();
+    const cache = response.headers.get("cache-control");
+    assert.match(cache, /no-transform/, path);
+    if (path === "/contact") assert.match(cache, /private.*no-store/);
     assert.doesNotMatch(html, /80077[\s-]*78797|8007778797|href="tel:/);
     if (path === "/contact") {
       for (const field of ["name", "email", "reason", "message", "consent"]) {
@@ -256,9 +259,8 @@ test("public contact and resume surfaces hide the owner's mobile and expose the 
       assert.match(html, /<input(?=[^>]*name="phone")[^>]*>/);
       assert.doesNotMatch(html, /<input(?=[^>]*name="phone")(?=[^>]*required)[^>]*>/);
       assert.match(html, /Country calling code: India/);
-      assert.match(html, /Talk to my/);
-      assert.match(html, /AI assistant/);
-      assert.match(html, /not a live call with Suchay/);
+      assert.match(html, /Send enquiry/);
+      assert.doesNotMatch(html, /Save &amp; continue to voice|Talk to my|AI assistant|Start voice conversation/);
     }
   }
 });

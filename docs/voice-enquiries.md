@@ -18,7 +18,7 @@ Configure server-side environment variables (never NEXT_PUBLIC_):
 
 - `APP_ORIGIN=https://suchay.dev` (exact origin; use http://localhost:3010 during local development)
 - `OPENAI_API_KEY`: a project API key with access to the selected voice and summary models
-- `VOICE_ENABLED=true` (defaults off; requires recording storage configured)
+- `VOICE_ENABLED=true` permits configuration only. Migration `20261218010000_voice_switch` initializes voice **off**. In CareerOS → Enquiries → AI voice, the authenticated owner must acknowledge charges to enable voice. Disabling blocks new sessions (including stale tabs) and new AI summaries. In-progress calls may finish; disabling does not reverse earlier charges. Written contact remains available.
 - `DO_SPACES_KEY`, `DO_SPACES_SECRET`, `DO_SPACES_REGION`, `DO_SPACES_BUCKET`, `DO_SPACES_ENDPOINT`: server-only existing Spaces credentials and regional endpoint; all recordings use private ACLs.
 - `OPENAI_REALTIME_MODEL=gpt-realtime-2.1` (tested production choice; the code falls back to mini if unset)
 - `OPENAI_SUMMARY_MODEL=gpt-5.4-mini`
