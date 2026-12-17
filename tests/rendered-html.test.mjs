@@ -274,3 +274,12 @@ test("private enquiries redirect anonymous readers and voice rejects cross-origi
     assert.equal(rejected.status, 403);
   }
 });
+
+test("public contact and sign-in opt out of native validation bubbles before hydration", async () => {
+  for (const path of ["/login", "/contact"]) {
+    const html = await (await render(path)).text();
+    const forms = html.match(/<form\b[^>]*>/gi) ?? [];
+    assert.ok(forms.length > 0, path);
+    for (const form of forms) assert.match(form, /\bnovalidate\b/i);
+  }
+});

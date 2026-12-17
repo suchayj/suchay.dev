@@ -1,3 +1,4 @@
+import { Checkbox, ControlForm } from "@/components/forms/controls";
 import { revalidatePath } from "next/cache";
 import { AudioLines } from "lucide-react";
 import { requireUser } from "@/services/auth-service";
@@ -18,15 +19,15 @@ export async function VoiceControl() {
   const enabled = await voiceAvailable();
   return <details key={String(enabled)} className="voice-switch">
     <summary><AudioLines size={16} aria-hidden="true" /> AI voice: {enabled ? "On" : "Off"}</summary>
-    <form action={changeVoice}>
+    <ControlForm action={changeVoice}>
       {enabled ? <p>Stop new voice calls. Calls already in progress can finish.</p>
-        : voiceEnabled() ? <label><input type="checkbox" name="charges" value="accepted" required />
-          I understand that enabling voice allows paid AI calls.</label>
+        : voiceEnabled() ? <Checkbox name="charges" value="accepted" required>
+          I understand that enabling voice allows paid AI calls.</Checkbox>
         : <p>Voice is disabled in server configuration.</p>}
       {(enabled || voiceEnabled()) && <button className="text-button" name="voice" value={enabled ? "off" : "on"}>
         {enabled ? "Disable voice" : "Enable paid voice"}
       </button>}
       <p>Written enquiries stay open.</p>
-    </form>
+    </ControlForm>
   </details>;
 }

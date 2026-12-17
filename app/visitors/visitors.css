@@ -8,8 +8,12 @@
 .visitor-section .visitor-filter-bar { padding:0 0 1rem; border-inline:none; border-bottom:0 }
 .visitor-section .visitor-filter-summary { margin-top:.2rem; font-size:.8rem; gap:.5rem }
 .visitor-section .visitor-select-filters { margin-bottom:1rem }
+.visitor-section .traffic-filter { padding-top:.9rem; margin-block:0 .3rem; display:flex }
+.traffic-filter label { display:flex; align-items:center; gap:.75rem; min-width:0 }
+.traffic-filter select { font-size:.84rem; color:var(--ink); min-height:2.75rem }
+.inspector-journey small { color:var(--muted); font-size:.8rem }
 .visitor-section .visitor-date-range { padding-inline:0 }
-.visitor-section .visitor-date-range button:hover { color:var(--paper) }
+.visitor-section .visitor-date-range>button:hover { color:var(--paper) }
 .visitor-section .intelligence-metrics { border-inline:0; padding-block:.6rem; gap:.25rem 1rem }
 .visitor-section .intelligence-metrics div { padding:.55rem .8rem; align-items:center; gap:.35rem; border:0 }
 .visitor-section .intelligence-metrics dd { font-size:1.25rem }
@@ -44,3 +48,61 @@
   .visitor-section .session-activity { max-width:none }
   .visitor-section .session-identity strong { font-size:.94rem }
 }
+
+.visitor-section .visitor-date-range { align-items:start }
+.visitor-section .visitor-presets button, .visitor-section select.site-control { min-height:44px; border-radius:8px; font-size:.8rem }
+.visitor-section .visitor-presets button[aria-pressed=true] { border-color:var(--violet); background:color-mix(in srgb,var(--violet) 14%,var(--paper)) }
+.visitor-section .visitor-presets button:focus-visible, .visitor-section select.site-control:focus-visible { outline:2px solid var(--violet) }
+.visitor-date-range .date-control { min-width:0; display:grid; gap:.4rem }
+.visitor-date-range>button { margin-top:1.32rem; border-radius:8px; min-height:44px }
+.visitor-section .date-control button {
+  cursor:pointer; background:var(--paper); color:var(--ink);
+  display:flex; justify-content:center; align-items:center; gap:.35rem;
+  border:1px solid var(--line); border-radius:8px; min-height:44px;
+  font-size:.82rem; padding:0 .65rem;
+}
+.visitor-section .date-control button:hover:not(:disabled),
+.visitor-section .date-control button[aria-pressed=true] {
+  background:color-mix(in srgb,var(--violet) 15%,var(--paper)); border-color:var(--violet); color:var(--ink);
+}
+.date-control button:focus-visible { outline:2px solid var(--violet); outline-offset:1px }
+.date-control button[aria-current=date] { text-decoration:underline; text-underline-offset:4px }
+.date-control button:disabled { opacity:.35; cursor:not-allowed }
+.date-panel {
+  width:min(22rem,100vw - 1.25rem); margin:auto; padding:0;
+  background:var(--paper); color:var(--ink); border:1px solid var(--line); border-radius:14px;
+}
+.date-panel::backdrop { background:rgb(0 0 0 / .4) }
+.date-panel>div { padding:.8rem }
+.date-panel :is(header,footer) { display:flex; align-items:center; justify-content:space-between }
+.date-panel footer { margin-top:.65rem }
+.date-panel .site-control { color-scheme:inherit; width:100%; border-radius:8px; font-size:1rem }
+.calendar-grid { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:2px; text-align:center; margin:.75rem 0 }
+.calendar-grid span { font-size:.76rem; color:var(--muted) }
+.visitor-section .calendar-grid button { min-height:38px; padding:0; border-color:transparent }
+@media(max-width:480px) {
+  .visitor-date-range>button { margin-top:0 }
+  .visitor-date-range .date-control>button { padding-inline:.15rem }
+}
+
+.visit-bar,.visit-block { display:block; background:color-mix(in srgb,var(--ink) 10%,var(--paper)); border-radius:5px }
+.visit-bar { height:.7rem; width:min(85%,13rem) }
+.visit-block { height:2.65rem; width:7.5rem }
+.traffic-filter .visit-block { width:min(100%,15rem); height:2.75rem }
+.visit-filter-lines,.visit-notes { display:grid; gap:1.4rem; padding-top:1rem }
+.visit-filter-lines .visit-bar:first-child { width:min(100%,17rem) }
+.visit-notes { gap:.6rem; padding-block:1.25rem }
+.visit-notes .visit-bar:last-child { width:58% }
+.visitor-skeleton .visitor-metrics .visit-bar { width:48% }
+.visitor-skeleton .visitor-metrics .visit-block { width:1.6rem; height:1.5rem }
+.visitor-skeleton .session-row>div { gap:.65rem }
+.visitor-skeleton .session-row .visit-bar+ .visit-bar { width:min(63%,9rem) }
+.visitor-skeleton .session-inspect { width:5.5rem }
+@media(max-width:640px) {
+  .visitor-skeleton .visitor-metrics .visit-block { height:1.15rem }
+  .visitor-skeleton .session-row>div { padding-block:.35rem }
+}
+@media(prefers-reduced-motion:no-preference) {
+  .visit-bar,.visit-block { animation:visit-pulse 1.4s ease-in-out infinite alternate }
+}
+@keyframes visit-pulse { to { opacity:.5 } }

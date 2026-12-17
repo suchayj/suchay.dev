@@ -26,8 +26,10 @@ try {
   const external=await getSessionIntelligence();
   assert.ok(external.sessions.every(s=>s.ownerDeviceName===null));
   const all=await getSessionIntelligence({filters:{ownership:'all'}});
-  assert.equal(all.metrics.sessions,own.metrics.sessions+external.metrics.sessions);
-  assert.equal(all.metrics.pageViews,own.metrics.pageViews+external.metrics.pageViews);
+  const other = await Promise.all((["qa", "bot", "suspected"] as const).map(ownership => getSessionIntelligence({ filters: { ownership } })));
+  for (const metric of ["sessions", "pageViews"] as const) {
+    assert.equal(all.metrics[metric], [own, external, ...other].reduce((sum, result) => sum + result.metrics[metric], 0));
+  }
   assert.equal(await prisma.ownerDevice.updateMany({where:{id:device.id,userId:'another-account'},data:{name:'forbidden'}}).then(r=>r.count),0);
   console.log('PASS: recognition, two devices, repeated sign-in audit, rename preservation, earlier visit labeling, default exclusion, metric consistency and account-scoped rename.');
 } finally {

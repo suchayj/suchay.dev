@@ -5,6 +5,8 @@ import { getSessionIntelligence, type SessionFilters } from "@/services/analytic
 
 import { createVisitorExport, type VisitorExportFormat } from "@/lib/analytics/session-export";
 
+import { trafficLabels } from "@/lib/analytics/traffic";
+
 const visitorValues = ["all", "new", "returning"];
 const deviceValues = ["all", "Desktop", "Mobile", "Tablet", "Unknown"];
 const sourceValues = ["all", "Direct", "Google", "LinkedIn", "UTM/campaign", "Other referral"];
@@ -26,7 +28,7 @@ export async function exportVisitorIntelligence(input: { filters?: SessionFilter
 
 function sanitizeFilters(filters: SessionFilters): SessionFilters {
   return {
-    ownership: ["all", "external", "own"].includes(filters.ownership ?? "") ? filters.ownership : "external",
+    ownership: typeof filters.ownership === "string" && Object.hasOwn(trafficLabels, filters.ownership) ? filters.ownership : "external",
     preset: typeof filters.preset === "string" ? filters.preset.slice(0, 30) : "all",
     start: typeof filters.start === "string" ? filters.start.slice(0, 10) : undefined,
     end: typeof filters.end === "string" ? filters.end.slice(0, 10) : undefined,

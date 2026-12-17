@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import "./career-os.css";
+import "./controls.css";
 import { VisitorTracker } from "@/components/analytics/visitor-tracker";
 import { ContactProvider } from "./contact-modal";
 

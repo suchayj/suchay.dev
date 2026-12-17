@@ -19,7 +19,7 @@ export function CareerShell({ children }: { children: React.ReactNode }) {
     <header className="career-header">
       <Link className="wordmark" href="/" aria-label="Suchay home">Suchay<span>.</span><small>CareerOS</small></Link>
       <nav aria-label="CareerOS navigation">{links.map(([label, href]) => <Link key={href} href={href} aria-current={pathname === href ? "page" : undefined}>{label}</Link>)}</nav>
-      <div className="career-account"><ThemeToggle /><form action={logoutAction}><button className="text-button" type="submit">Sign out</button></form></div>
+      <div className="career-account"><ThemeToggle /><form action={logoutAction} noValidate><button className="text-button" type="submit">Sign out</button></form></div>
     </header>
     <main className="career-main" id="main-content">{children}</main>
   </div>;

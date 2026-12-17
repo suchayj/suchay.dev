@@ -6,6 +6,7 @@ const { sessionsToCsv, createVisitorExport, formatSessionDetails } = await tsImp
 function fixture(overrides = {}) {
   return {
     sessionId: "anonymous-session", visitorLabel: "Visitor #A49E", ownerDeviceName: null,
+    traffic: "external", trafficReason: "No matching signals", possibleProxy: false,
     returning: false, startAt: new Date("2026-10-04T03:30:00Z"), endAt: new Date("2026-10-04T03:30:07Z"),
     pageCount: 2, duration: "7s observed activity",
     journey: [{ path: "/", label: "Home", visitedAt: new Date("2026-10-04T03:30:00Z"), secondsToNext: 7 },
@@ -73,4 +74,17 @@ test("clipboard details include the complete session, actions and explicit missi
   assert.match(missing, /Location: Unavailable/);
   assert.match(missing, /No additional actions recorded/);
   assert.match(missing, /Viewport: Not recorded/);
+});
+
+test("refreshes, unknown legacy loads and QA remain distinct in shared details", () => {
+  const session = fixture({ traffic: "qa", trafficReason: "Release test", possibleProxy: true });
+  session.journey[1].navigationType = "reload";
+  const csv = sessionsToCsv([session]);
+  assert.match(csv, /"Release QA"/);
+  assert.match(csv, /"Release test","unknown \| reload","true"/);
+  const details = formatSessionDetails(session);
+  assert.match(details, /Load type not recorded/);
+  assert.match(details, /Refresh/);
+  assert.match(details, /possible proxy/);
+  assert.doesNotMatch(details, /New visitor/);
 });

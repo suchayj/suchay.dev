@@ -29,9 +29,13 @@ export function observedDuration(start: Date, end: Date, pages: number) {
   return `${minutes ? `${minutes}m ` : ""}${remainder}s observed activity`;
 }
 
+// Shared with PostgreSQL's case-insensitive session classifier.
+export const crawlerPattern = "bot([ /;)]|$)|crawler|spider|slurp|bingpreview|facebookexternalhit|google-inspectiontool|mediapartners-google";
+const crawlerAgent = new RegExp(crawlerPattern, "i");
+
 export function parseUserAgent(userAgent: string | null): { device: DeviceKind; browser: string; os: string; crawler: boolean } {
   if (!userAgent) return { device: "Unknown", browser: "Unknown browser", os: "Unknown OS", crawler: false };
-  const crawler = /bot|crawler|spider|slurp|bingpreview/i.test(userAgent);
+  const crawler = crawlerAgent.test(userAgent);
   const device: DeviceKind = /ipad|tablet/i.test(userAgent) ? "Tablet" : /mobile|iphone|android/i.test(userAgent) ? "Mobile" : "Desktop";
   const browser = /edg\//i.test(userAgent) ? "Edge" : /opr\//i.test(userAgent) ? "Opera" : /chrome|crios/i.test(userAgent) ? "Chrome" : /firefox|fxios/i.test(userAgent) ? "Firefox" : /safari/i.test(userAgent) ? "Safari" : "Unknown browser";
   const os = /iphone|ipad|cpu (?:iphone )?os/i.test(userAgent) ? "iOS" : /android/i.test(userAgent) ? "Android" : /macintosh|mac os x/i.test(userAgent) ? "macOS" : /windows/i.test(userAgent) ? "Windows" : /linux/i.test(userAgent) ? "Linux" : "Unknown OS";

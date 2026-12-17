@@ -1,4 +1,5 @@
 "use client";
+import { Checkbox, ControlForm, TapSelect, Textarea, TextInput } from "@/components/forms/controls";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { normalisePhoneInput, validOptionalPhone } from "@/lib/voice/phone";
 import { Mic, MicOff, PhoneOff, ArrowUpRight, LoaderCircle } from "lucide-react";
@@ -150,23 +151,26 @@ export function VoiceEnquiry({ available }: { available: boolean }) {
   return <section className="voice-section" id="voice" aria-labelledby="voice-heading">
     <div className="voice-intro"><p className="eyebrow"><span /> A conversation starts here</p><h2 id="voice-heading">{available ? <>Talk to my<br /><em>AI assistant.</em></> : <>Leave a <em>message.</em></>}</h2><p>Ask about my work, discuss an opportunity, or leave a project enquiry. I’ll review your enquiry personally.</p><div className="voice-facts">{available && <span>Browser voice · no phone call</span>}<span>Your enquiry reaches my private inbox</span></div><p className="voice-small">Prefer email? <a href="mailto:suchayjanbandhu@gmail.com">Write to Suchay <ArrowUpRight size={14} aria-hidden="true" /></a></p></div>
     <div className="voice-panel">
-      {(stage === "form" || stage === "saving") ? <form onSubmit={save}>
+      {(stage === "form" || stage === "saving") ? <ControlForm onSubmit={save}>
         <p className="eyebrow">Before we talk</p><h3>Let’s start with your enquiry.</h3><p>Share a little context and an email for my reply. Your phone number is optional.</p>
         <fieldset disabled={stage === "saving"} className="voice-fields">
-          <label>Your name<input name="name" autoComplete="name" placeholder="Your name" required minLength={2} maxLength={100} /></label>
-          <label>Email address<input name="email" type="email" autoComplete="email" placeholder="you@company.com" required maxLength={254} /></label>
-          <div className="voice-phone-field voice-wide"><label htmlFor="voice-phone">Mobile number <span className="voice-optional">Optional</span></label><div className={`voice-phone-row${phoneError ? " has-error" : ""}`}><CountryCodeSelect value={countryCode} onChange={value => { setCountryCode(value); setPhoneError(""); }} /><input id="voice-phone" name="phone" type="tel" inputMode="tel" autoComplete="tel-national" placeholder={countryCode === "+91" ? "98765 43210" : countryCode ? "Mobile number" : "+country code and number"} maxLength={30} aria-invalid={Boolean(phoneError)} aria-describedby={phoneError ? "voice-phone-error" : "voice-phone-hint"} onChange={() => setPhoneError("")} onBlur={event => {
+          <label htmlFor="contact-name">Your name<TextInput id="contact-name" name="name" autoComplete="name" placeholder="Your name" required minLength={2} maxLength={100} /></label>
+          <label htmlFor="contact-email">Email address<TextInput id="contact-email" name="email" type="email" autoComplete="email" placeholder="you@company.com" required maxLength={254} /></label>
+          <div className="voice-phone-field voice-wide"><label htmlFor="voice-phone">Mobile number <span className="voice-optional">Optional</span></label><div className={`voice-phone-row${phoneError ? " has-error" : ""}`}><CountryCodeSelect value={countryCode} onChange={value => { setCountryCode(value); setPhoneError(""); }} /><TextInput id="voice-phone" name="phone" type="tel" inputMode="tel" autoComplete="tel-national" placeholder={countryCode === "+91" ? "98765 43210" : countryCode ? "Mobile number" : "+country code and number"} maxLength={30} aria-invalid={Boolean(phoneError)} aria-describedby={phoneError ? "voice-phone-error" : "voice-phone-hint"} onChange={event => {
+            if (phoneError && validOptionalPhone(normalisePhoneInput(event.target.value, countryCode))) setPhoneError("");
+          }} onBlur={event => {
             const number = normalisePhoneInput(event.target.value, countryCode);
             setPhoneError(validOptionalPhone(number) ? "" : countryCode === "+91" ? "Enter a valid 10-digit Indian mobile number, or leave it blank." : "Check the number and country code, or leave it blank.");
           }} /></div>{phoneError ? <small id="voice-phone-error" className="voice-field-error" role="alert">{phoneError}</small> : <small id="voice-phone-hint">{countryCode === "+91" ? "10 digits; we’ll add +91. " : countryCode ? "Country code is already selected. " : "Include + and your country code. "}Only share a number if you’d like a phone follow-up.</small>}</div>
-          <label className="voice-wide">What brings you here?<select name="reason" required defaultValue=""><option value="" disabled>Choose a topic</option><option>Hiring</option><option>Project enquiry</option><option>Collaboration</option><option>Other</option></select></label>
-          <label className="voice-wide">What would you like to discuss?<textarea name="message" required minLength={10} maxLength={1500} rows={3} placeholder="Tell me about the role, project, or question you have in mind." /></label>
+          <TapSelect className="voice-wide" name="reason" label="What brings you here?" required
+            options={["Hiring", "Project enquiry", "Collaboration", "Other"].map(value => ({ value, label: value }))} />
+          <label className="voice-wide" htmlFor="contact-message">What would you like to discuss?<Textarea id="contact-message" name="message" required minLength={10} maxLength={1500} rows={3} placeholder="Tell me about the role, project, or question you have in mind." /></label>
           <label className="voice-honeypot" aria-hidden="true">Website<input name="website" tabIndex={-1} autoComplete="off" /></label>
-          <label className="voice-consent voice-wide"><input name="consent" type="checkbox" required /><span>Suchay may use these details to respond to my enquiry.{available && " If I start voice, I agree to audio recording and a saved transcript and AI summary for Suchay’s private review."} <a href="/privacy">Privacy details</a></span></label>
+          <Checkbox className="voice-wide" name="consent" required>Suchay may use these details to respond to my enquiry.{available && " If I start voice, I agree to audio recording and a saved transcript and AI summary for Suchay’s private review."} <a href="/privacy">Privacy details</a></Checkbox>
         </fieldset>
         {available && <p className="voice-small voice-privacy-note">Voice is optional: you speak with an AI assistant, not a live call with Suchay. If you start it, OpenAI processes the audio. Both sides of the conversation are recorded and stored privately for Suchay, alongside the transcript and summary. You can send your enquiry without starting voice.</p>}
         <div className="voice-actions"><button className="btn btn-primary" disabled={stage === "saving"} value={available ? "voice" : "message"}>{stage === "saving" ? "Saving your enquiry…" : available ? "Save & continue to voice" : "Send enquiry"}<ArrowUpRight size={16} aria-hidden="true" /></button>{available && <button className="btn btn-secondary" disabled={stage === "saving"} value="message">Send without voice</button>}</div>
-      </form> : <div className="voice-session" aria-live="polite">
+      </ControlForm> : <div className="voice-session" aria-live="polite">
         <p className="eyebrow">{stage === "ended" ? "Enquiry saved" : "Your conversation"}</p><Mic size={38} strokeWidth={1.3} aria-hidden="true" /><h3>{stage === "ready" ? "Ready when you are." : stage === "connecting" ? "Connecting…" : stage === "active" ? "You’re speaking with AI." : stage === "ended" ? "Your enquiry is saved." : "Thank you for reaching out."}</h3>
         {stage === "connecting" && <><LoaderCircle className="voice-spinner" size={20} aria-hidden="true" /><p>Connecting your microphone and assistant…</p></>}
         {stage === "ready" && <><p>Your microphone will be requested next. This conversation will be recorded for Suchay’s private review. You can speak for up to {Math.ceil((saved?.maxSeconds ?? 180) / 60)} minutes.</p><button className="btn btn-primary" onClick={start}>Start voice conversation <Mic size={16} aria-hidden="true" /></button></>}

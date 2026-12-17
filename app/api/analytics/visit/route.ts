@@ -4,6 +4,7 @@ import { NextResponse } from "next/server";
 import { recordPageVisit } from "@/services/analytics/record-visit";
 import { recordVisitorEvent } from "@/services/analytics/record-event";
 
+import { navigationType } from "@/lib/analytics/navigation";
 import { resolveVisitorLocation } from "@/lib/analytics/visitor-location";
 import { isTrackablePublicPath } from "@/lib/analytics/public-paths";
 
@@ -20,7 +21,9 @@ export async function POST(request: Request) {
     const sessionKey = cookieStore.get(SESSION_COOKIE)?.value ?? randomUUID();
     const requestHeaders = await headers();
     const location = await resolveVisitorLocation(requestHeaders);
+    const loadType = navigationType(body.navigationType);
     await recordPageVisit({
+      navigationType: loadType,
       path: body.path,
       referrer: typeof body.referrer === "string" ? body.referrer : null,
       utmSource: typeof body.utmSource === "string" ? body.utmSource : null,
@@ -35,7 +38,7 @@ export async function POST(request: Request) {
       browserLanguage: typeof body.browserLanguage === "string" ? body.browserLanguage : null,
       browserTimezone: typeof body.browserTimezone === "string" ? body.browserTimezone : null,
     });
-    if (body.path === "/resume") {
+    if (body.path === "/resume" && loadType !== "reload") {
       await recordVisitorEvent({ type: "RESUME_VIEWED", path: body.path, visitorKey, sessionKey });
     }
     const response = new NextResponse(null, { status: 204 });

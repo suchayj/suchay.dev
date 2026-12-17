@@ -1,7 +1,9 @@
+import type { NavigationType } from "../../lib/analytics/navigation";
 import { prisma } from "../../lib/db";
 import { isTrackablePublicPath } from "../../lib/analytics/public-paths";
 
 export type VisitInput = {
+  navigationType?: NavigationType | null;
   path: string; referrer?: string | null; utmSource?: string | null;
   utmMedium?: string | null; utmCampaign?: string | null;
   utmContent?: string | null; utmTerm?: string | null;
@@ -16,6 +18,7 @@ const clean = (value: string | null | undefined, max: number) => value?.trim().s
 export async function recordPageVisit(input: VisitInput) {
   if (!isTrackablePublicPath(input.path)) return false;
   await prisma.pageVisit.create({ data: {
+    navigationType: input.navigationType,
     path: input.path.slice(0, 300),
     referrer: clean(input.referrer, 500),
     utmSource: clean(input.utmSource, 120),

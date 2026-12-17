@@ -1,0 +1,59 @@
+.site-control, .control-check, .tap-select {
+  min-width:0;
+  accent-color:var(--violet);
+}
+.site-control {
+  max-width:100%;
+  min-height:44px;
+  border-radius:8px;
+  transition:border-color .15s ease-out, box-shadow .15s ease-out;
+}
+select.site-control { cursor:pointer }
+textarea.site-control { resize:vertical }
+.site-control:enabled:hover { border-color:color-mix(in srgb,var(--violet) 55%,var(--line)) }
+.site-control:focus-visible, .control-check input:focus-visible, .tap-select input:focus-visible+span {
+  outline:2px solid var(--violet);
+  outline-offset:2px;
+}
+.site-control:disabled, .tap-select input:disabled+span { cursor:not-allowed; opacity:.65 }
+.site-control[aria-invalid=true], .tap-select input[aria-invalid=true]+span {
+  border-color:light-dark(#ac3030,#ff9898);
+}
+.control-error {
+  display:block;
+  color:light-dark(#ac3030,#ff9898);
+  margin-top:.25rem;
+  font-size:.8rem;
+  font-weight:500;
+  letter-spacing:normal;
+  text-transform:none;
+}
+.control-check { display:flex; gap:.65rem; align-items:baseline; cursor:pointer; min-height:44px }
+.control-check input { flex:none; width:18px; height:18px }
+.tap-select { padding:0; margin:0; border:0; color:var(--ink) }
+.tap-select legend { padding:0; font-size:.8rem; font-weight:600 }
+.tap-select>div { display:flex; flex-wrap:wrap; gap:.4rem; margin-top:.55rem }
+.tap-select label { position:relative; flex:1 0 auto; cursor:pointer }
+.tap-select label input {
+  position:absolute; inset:0; width:100%; height:100%; margin:0; opacity:0; cursor:pointer;
+}
+.tap-select label span {
+  min-height:44px; padding:.45rem .65rem; display:grid; place-items:center;
+  border:1px solid var(--line); border-radius:8px; font-size:.8rem; font-weight:500;
+  background:var(--paper); transition:background .15s ease-out,border-color .15s ease-out;
+}
+.tap-select label:hover span { border-color:var(--violet) }
+.tap-select input:checked+span {
+  color:var(--ink); font-weight:650; border-color:var(--violet);
+  background:color-mix(in srgb,var(--violet) 14%,var(--paper));
+}
+@media (max-width:600px) {
+  .voice-fields .tap-select>div { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)) }
+  .voice-fields .tap-select label span { padding-inline:.3rem }
+  .site-control:is(input,select,textarea), .voice-fields input.site-control { font-size:1rem }
+  .voice-panel .voice-phone-row input.site-control { padding-inline:.55rem }
+  .voice-panel .voice-phone-row input.site-control::placeholder { font-size:.83rem }
+}
+@media (prefers-reduced-motion:reduce) {
+  .site-control, .tap-select label span { transition:none }
+}

@@ -1,3 +1,4 @@
+import "./visitors.css";
 import type { Metadata } from "next";
 import { CareerShell } from "@/components/career/career-shell";
 import { requireUser } from "@/services/auth-service";

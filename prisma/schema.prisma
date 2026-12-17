@@ -115,6 +115,7 @@ model PageVisit {
   id          String   @id @default(cuid())
   path        String
   visitedAt   DateTime @default(now())
+  navigationType String?
   referrer    String?
   utmSource   String?
   utmMedium   String?

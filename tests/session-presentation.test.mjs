@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { journeyPreview, navigationType } from "../lib/analytics/navigation.ts";
 import { test } from "node:test";
 import { anonymousVisitorLabel, classifySource, observedDuration, parseUserAgent, readablePath } from "../lib/analytics/session-presentation.ts";
 import { isVisitorEventName } from "../lib/analytics/visitor-events.ts";
@@ -44,4 +45,23 @@ test("classifies explicit campaign attribution without inventing missing sources
 test("accepts only the strict visitor engagement event set", () => {
   assert.equal(isVisitorEventName("RENTORA_OPENED"), true);
   assert.equal(isVisitorEventName("arbitrary-client-event"), false);
+});
+
+test("navigation types are allowlisted, without inferring refreshes for historical rows", () => {
+  for (const value of ["navigate", "route", "reload", "back_forward"]) assert.equal(navigationType(value), value);
+  for (const value of ["", "refresh", "toString", "__proto__", null, undefined, ["reload"], 42]) assert.equal(navigationType(value), null);
+});
+
+test("declared crawlers are distinct from headless and common device strings", () => {
+  for (const ua of ["Googlebot/2.1", "meta-externalcrawler/1.1", "facebookexternalhit/1.1"]) assert.equal(parseUserAgent(ua).crawler, true);
+  for (const ua of ["HeadlessChrome/130", "Linux; Android; CUBOT_X20", "Chrome/140.0 Safari/537"]) assert.equal(parseUserAgent(ua).crawler, false);
+});
+
+test("preview folds confirmed refreshes only, not repeated paths or interleaved tabs", () => {
+  const home = { path: "/", label: "Home", navigationType: null };
+  const reload = { ...home, navigationType: "reload" };
+  const work = { path: "/timeline", label: "Work Timeline", navigationType: "route" };
+  assert.deepEqual(journeyPreview([home, reload, reload, work]), { summary: "Home → Work Timeline", refreshes: 2 });
+  assert.deepEqual(journeyPreview([home, home, work, reload]), { summary: "Home → Home → Work Timeline → Home", refreshes: 1 });
+  assert.deepEqual(journeyPreview([reload]), { summary: "Home", refreshes: 1 });
 });
