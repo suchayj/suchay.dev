@@ -1,3 +1,4 @@
+import { checkPublishedBuilds } from "./github-retention.mjs";
 import { execFileSync, spawnSync } from 'node:child_process';
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import path from 'node:path';
@@ -32,11 +33,16 @@ catch {
   execFileSync('gh', ['release', 'create', tag, '--repo', repository, '--target', commit, '--title', `suchay.dev ${commit.slice(0, 10)}`, '--notes', `Prebuilt Linux x64 bundle for ${commit}.`, '--draft'], { stdio: 'inherit' });
   release = { isDraft: true, targetCommitish: commit, assets: [] };
 }
-if (!release.isDraft) { console.log(`Release already published: ${release.url}`); process.exit(0); }
+if (!release.isDraft) {
+  console.log(`Release already published: ${release.url}`);
+  await checkPublishedBuilds(tag);
+  process.exit(0);
+}
 if (release.targetCommitish !== commit) fail(`Draft release ${tag} targets a different commit.`);
 execFileSync('gh', ['release', 'upload', tag, archive, checksum, '--repo', repository, '--clobber'], { stdio: 'inherit' });
 release = JSON.parse(run('gh', ['release', 'view', tag, '--repo', repository, '--json', 'isDraft,targetCommitish,assets,url']));
 const assets = new Map(release.assets.map((asset) => [asset.name, asset.size]));
 if (!release.isDraft || assets.get(name) !== statSync(archive).size || assets.get(`${name}.sha256`) !== statSync(checksum).size) fail('Release assets are incomplete; the draft was not published.');
 execFileSync('gh', ['release', 'edit', tag, '--repo', repository, '--draft=false'], { stdio: 'inherit' });
+await checkPublishedBuilds(tag);
 console.log(`Published bundle for ${commit}. Deploy this exact commit from Loom.`);

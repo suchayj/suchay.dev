@@ -19,6 +19,8 @@
     "analytics:retention:dry-run": "tsx scripts/visitor-retention-dry-run.ts",
     "release:build": "node deployment/build.mjs",
     "test:release-retention": "node --test deployment/local-retention.test.mjs",
+    "release:preview": "node deployment/github-retention.mjs --preview",
+    "release:retain": "node deployment/github-retention.mjs --apply",
     "release": "node deployment/release.mjs"
   },
   "dependencies": {
