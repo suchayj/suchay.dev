@@ -4,6 +4,7 @@ import {
   existsSync,
   mkdirSync,
   mkdtempSync,
+  readFileSync,
   rmSync,
   symlinkSync,
   utimesSync,
@@ -13,7 +14,6 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import test from "node:test";
 import {
-  pruneDockerBuildCache,
   pruneLocalBuilds,
   storeLocalBuild,
 } from "./local-retention.mjs";
@@ -121,13 +121,11 @@ test("rejects symlink artifact roots and malformed app/commit values", (t) => {
   );
 });
 
-test("cache cleanup cannot prune containers, images, or volumes", () => {
-  const calls = [];
-  pruneDockerBuildCache((...args) => calls.push(args));
-  assert.deepEqual(calls[0].slice(0, 2), [
-    "docker",
-    ["buildx", "prune", "--all", "--force"],
-  ]);
+test("bundle builds use scoped builders without global cleanup", () => {
+  const build = readFileSync(new URL("./build.mjs", import.meta.url), "utf8");
+  const retention = readFileSync(new URL("./local-retention.mjs", import.meta.url), "utf8");
+  assert.match(build, /await buildBundle/);
+  assert.doesNotMatch(build + retention, /["']prune["']|pruneDockerBuildCache/);
 });
 
 test("rebuilding same commit preserves verified replacement and enforces two builds", (t) => {

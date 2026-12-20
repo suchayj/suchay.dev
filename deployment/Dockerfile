@@ -1,8 +1,10 @@
-FROM --platform=linux/amd64 node:22.23.1-bullseye-slim AS build
+FROM --platform=linux/amd64 node:22.23.1-bullseye-slim AS dependencies
 WORKDIR /app
 ENV NEXT_TELEMETRY_DISABLED=1
 COPY package.json package-lock.json ./
-RUN npm ci --include=dev
+RUN --mount=type=cache,target=/root/.npm npm ci --include=dev
+
+FROM dependencies AS build
 COPY . .
 ARG COMMIT_SHA
 ENV NODE_ENV=production

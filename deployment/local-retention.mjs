@@ -1,4 +1,3 @@
-import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import {
   cpSync,
@@ -129,10 +128,4 @@ export function storeLocalBuild({
     rmSync(incoming, { recursive: true, force: true });
   }
   return pruneLocalBuilds({ app, root, currentCommit: commit });
-}
-
-export function pruneDockerBuildCache(run = execFileSync) {
-  // The bundle exporter creates archives, not runtime images. Keep no build history.
-  // BuildKit protects records in use; containers, tagged images and volumes are untouched.
-  run("docker", ["buildx", "prune", "--all", "--force"], { stdio: "inherit" });
 }

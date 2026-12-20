@@ -1,7 +1,7 @@
+import { buildBundle } from "./temporary-builder.mjs";
 import {
   pruneLocalBuilds,
   storeLocalBuild,
-  pruneDockerBuildCache,
 } from "./local-retention.mjs";
 import { execFileSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
@@ -28,33 +28,23 @@ try {
   );
   execFileSync("tar", ["-xf", archive, "-C", context]);
   rmSync(archive);
-  execFileSync(
-    "docker",
-    [
-      "buildx",
-      "build",
-      "--platform",
-      "linux/amd64",
-      "--file",
-      path.join(context, "deployment/Dockerfile"),
-      "--build-arg",
-      `COMMIT_SHA=${commit}`,
-      "--target",
-      "bundle",
-      "--output",
-      `type=local,dest=${output}`,
-      context,
-    ],
-    { stdio: "inherit" },
-  );
+  await buildBundle([
+    "--platform",
+    "linux/amd64",
+    "--file",
+    path.join(context, "deployment/Dockerfile"),
+    "--build-arg",
+    `COMMIT_SHA=${commit}`,
+    "--target",
+    "bundle",
+    "--output",
+    `type=local,dest=${output}`,
+    context,
+  ], { dependencyCache: "suchay-dev" });
   storeLocalBuild({ app: "suchay-dev", commit, staged: output });
   console.log(
     `Ready for GitHub Release bundle-${commit}: ${path.resolve("artifacts", commit)}`,
   );
 } finally {
-  try {
-    rmSync(context, { recursive: true, force: true });
-  } finally {
-    pruneDockerBuildCache();
-  }
+  rmSync(context, { recursive: true, force: true });
 }
